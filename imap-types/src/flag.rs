@@ -49,6 +49,12 @@ pub enum Flag<'a> {
 #[derive(Debug, Clone, PartialEq, Eq, Hash, ToStatic)]
 pub struct FlagExtension<'a>(Atom<'a>);
 
+impl FlagExtension<'_> {
+    pub const fn inner(&self) -> &Atom<'_> {
+        &self.0
+    }
+}
+
 impl<'a> Flag<'a> {
     pub fn system(atom: Atom<'a>) -> Self {
         match atom.as_ref().to_ascii_lowercase().as_ref() {
@@ -202,6 +208,12 @@ impl Display for FlagNameAttribute<'_> {
     }
 }
 
+impl FlagNameAttributeExtension<'_> {
+    pub const fn inner(&self) -> &Atom<'_> {
+        &self.0
+    }
+}
+
 #[cfg_attr(feature = "arbitrary", derive(Arbitrary))]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, ToStatic)]
@@ -228,6 +240,8 @@ mod tests {
         let flag: Flag<'static> = Flag::Seen;
         let flag_fetch: FlagFetch<'static> = flag.into();
         assert_eq!(flag_fetch, FlagFetch::Flag(Flag::Seen));
+        let flag = FlagExtension(Atom::try_from("Custom").unwrap());
+        assert_eq!(flag.inner().as_ref(), "Custom");
     }
 
     #[test]
@@ -240,6 +254,7 @@ mod tests {
     #[test]
     fn test_flagnameattribute() {
         let atom = FlagNameAttributeExtension(Atom::try_from("Custom").unwrap());
+        assert_eq!(atom.inner().as_ref(), "Custom");
         let flag_name_attribute = FlagNameAttribute::from(atom.clone());
         assert_eq!(flag_name_attribute, FlagNameAttribute::Extension(atom));
     }
