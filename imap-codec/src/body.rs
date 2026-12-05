@@ -223,13 +223,7 @@ pub(crate) fn body_fld_param(input: &[u8]) -> IMAPResult<&[u8], Vec<(IString, IS
     let value = string;
 
     #[cfg(feature = "quirk_body_fld_param_value_nil")]
-    let value = alt((
-        string,
-        map(nil, |_| {
-            log::warn!("Rectified NIL body-fld-param value to empty string");
-            IString::try_from("").unwrap()
-        }),
-    ));
+    let value = alt((string, map(nil, |_| IString::try_from("").unwrap())));
 
     let mut parser = alt((
         delimited(
@@ -309,13 +303,7 @@ pub(crate) fn body_fld_octets(input: &[u8]) -> IMAPResult<&[u8], u32> {
 
     #[cfg(feature = "quirk_rectify_numbers")]
     {
-        return alt((
-            number,
-            map(tuple((tag("-"), number)), |(_, _)| {
-                log::warn!("Rectified negative number to 0");
-                0
-            }),
-        ))(input);
+        return alt((number, map(tuple((tag("-"), number)), |(_, _)| 0)))(input);
     }
 }
 
